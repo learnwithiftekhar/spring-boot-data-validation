@@ -1,5 +1,7 @@
 package com.learnwithiftekhar.validation_demo;
 
+import com.learnwithiftekhar.validation_demo.validation.AgeMatchesDateOfBirth;
+import com.learnwithiftekhar.validation_demo.validation.MinimumAge;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -12,6 +14,7 @@ import java.util.List;
 @Getter
 @Setter
 @ToString
+@AgeMatchesDateOfBirth
 public class Student {
     @NotBlank(message = "Student ID is required.")
     @Pattern(regexp = "^S\\d{5}$", message = "Student id must be in the format 'S' followed by 5 digits (e.g. S12345)")
@@ -33,6 +36,7 @@ public class Student {
 
     @NotNull(message = "Date of birth is required.")
     @Past(message = "Date of birth must be in the past.")
+    @MinimumAge(value = 17, message = "Student must be at least 17 years old.")
     private LocalDate dateOfBirth;
 
     @NotNull(message = "Expected graduation date is required.")

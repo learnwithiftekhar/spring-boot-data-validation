@@ -17,7 +17,14 @@ A comprehensive Spring Boot application demonstrating various validation techniq
 
 ## 🎯 Overview
 
-This project showcases the implementation of robust data validation in a Spring Boot REST API. It demonstrates how to validate student information using various Jakarta Bean Validation constraints, including custom error handling and meaningful error responses.
+This project showcases the implementation of robust data validation in a Spring Boot REST API, featuring both standard Jakarta Bean Validation and advanced custom validation annotations. It demonstrates how to validate student information using built-in constraints, custom parameterized validators, and cross-field validation techniques, all with comprehensive error handling and meaningful error responses.
+
+**Key Features:**
+- 📋 Standard Jakarta Bean Validation annotations
+- 🎯 Custom parameterized validation annotations (@MinimumAge)
+- 🔄 Cross-field validation for data consistency (@AgeMatchesDateOfBirth)
+- 🚨 Global exception handling with structured error responses
+- 📝 Comprehensive validation rule documentation
 
 ## 🛠 Technologies Used
 
@@ -38,7 +45,12 @@ validation-demo/
 │   │   │   ├── ValidationDemoApplication.java    # Main Spring Boot application
 │   │   │   ├── Student.java                      # Student model with validation annotations
 │   │   │   ├── StudentController.java            # REST controller for student operations
-│   │   │   └── CustomValidationException.java    # Global exception handler
+│   │   │   └── validation/                       # Custom validation package
+│   │   │       ├── CustomValidationException.java    # Global exception handler
+│   │   │       ├── MinimumAge.java               # Custom minimum age validation annotation
+│   │   │       ├── MinimumAgeValidator.java      # Validator for minimum age constraint
+│   │   │       ├── AgeMatchesDateOfBirth.java    # Cross-field validation annotation
+│   │   │       └── AgeValidator.java             # Validator for age/DOB consistency
 │   │   └── resources/
 │   │       └── application.properties            # Application configuration
 │   └── test/
@@ -90,18 +102,44 @@ Creates/validates a student record.
 **Response:** Validated Student object or validation errors
 **Content-Type:** `application/json`
 
+## ✨ Custom Validation Features
+
+This project implements advanced custom validation annotations beyond standard Jakarta Bean Validation:
+
+### 🎯 Custom Annotations
+
+#### @MinimumAge
+A parameterized validation annotation that allows specifying a minimum age requirement.
+- **Target:** Fields (applied to `dateOfBirth`)
+- **Parameter:** `value` - minimum age in years
+- **Validator:** `MinimumAgeValidator.class`
+- **Usage:** `@MinimumAge(value = 17, message = "Student must be at least 17 years old.")`
+
+#### @AgeMatchesDateOfBirth
+A class-level validation that ensures consistency between `age` and `dateOfBirth` fields.
+- **Target:** Class level (applied to entire `Student` class)
+- **Validator:** `AgeValidator.class`
+- **Purpose:** Cross-field validation to prevent data inconsistencies
+- **Usage:** `@AgeMatchesDateOfBirth`
+
+### 🔧 Validator Implementation
+
+- **MinimumAgeValidator:** Calculates age from date of birth and validates against minimum requirement
+- **AgeValidator:** Performs cross-field validation ensuring the provided age matches the calculated age from date of birth
+
 ## ✅ Validation Rules
 
 The `Student` model includes comprehensive validation rules:
 
 | Field | Validation Rules | Error Messages |
 |-------|------------------|----------------|
+| **Class Level** | • **@AgeMatchesDateOfBirth** (Cross-field validation) | • "The provided age does not match the date of birth" |
 | `studentId` | • Required (not blank)<br>• Pattern: `^S\d{5}$` | • "Student ID is required."<br>• "Student id must be in the format 'S' followed by 5 digits (e.g. S12345)" |
 | `firstName` | • Required (not blank) | • "First Name is required." |
 | `middleName` | • Cannot be null | • "Middle Name cannot be null." |
 | `lastName` | • Required (not blank) | • "Last Name is required." |
 | `age` | • Required<br>• Min: 17<br>• Max: 100 | • "Age is required."<br>• "Student must be at least 17 years old"<br>• "Student age must not be greater than 100 years." |
-| `dateOfBirth` | • Required<br>• Must be in the past | • "Date of birth is required."<br>• "Date of birth must be in the past." |
+| `dateOfBirth` | • Required<br>• Must be in the past<br>• **@MinimumAge(17)** (Custom validation) | • "Date of birth is required."<br>• "Date of birth must be in the past."<br>• "Student must be at least 17 years old." |
 | `expectedGraduationDate` | • Required<br>• Must be in the future | • "Expected graduation date is required."<br>• "Graduation date must be in the future." |
 | `email` | • Required<br>• Valid email format | • "Email address is required."<br>• "Please provide valid email address." |
 | `enrolledCourses` | • Cannot be empty | • "Student must enrolled in at least one course." |

@@ -1,4 +1,4 @@
-package com.learnwithiftekhar.validation_demo;
+package com.learnwithiftekhar.validation_demo.validation;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
