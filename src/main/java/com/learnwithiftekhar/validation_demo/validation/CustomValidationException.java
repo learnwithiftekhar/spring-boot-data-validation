@@ -21,11 +21,19 @@ public class CustomValidationException {
 
         ex.getBindingResult().getAllErrors().forEach( err -> {
             // 1. Get field
-            FieldError fieldError = (FieldError) err;
-            String fieldName = fieldError.getField();
+            String fieldName = "";
 
             // 2. Error associated with that field
             String errorMessage = err.getDefaultMessage();
+
+            if(err instanceof FieldError) {
+                FieldError fieldError = (FieldError) err;
+                fieldName = fieldError.getField();
+            } else {
+                // Class-level validation errors (like @AgeMatchesDateOfBirth)
+                fieldName = err.getObjectName();
+            }
+
             errors.put(fieldName, errorMessage);
         });
         // response {"fieldName" : "error message"}

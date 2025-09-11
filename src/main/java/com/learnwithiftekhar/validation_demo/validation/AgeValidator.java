@@ -13,6 +13,12 @@ public class AgeValidator implements ConstraintValidator<AgeMatchesDateOfBirth, 
     public boolean isValid(
             Student student,
             ConstraintValidatorContext constraintValidatorContext) {
+        
+        // If either age or dateOfBirth is null, let other validators handle those
+        if (student.getAge() == null || student.getDateOfBirth() == null) {
+            return true;
+        }
+        
         // Calculate the age based on the date of birth
         int calculatedAge = Period.between(student.getDateOfBirth(), LocalDate.now())
                 .getYears();
